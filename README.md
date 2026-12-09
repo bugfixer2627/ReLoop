@@ -1,32 +1,49 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="public/brand/reloop-wordmark-on-dark.png">
-    <img src="public/brand/reloop-wordmark-on-light.png" alt="ReLoop" width="220">
-  </picture>
-</p>
-
 # ReLoop AI
 
-**From customer feedback to evidence-backed listing corrections.**
+**From customer complaints to reviewed product corrections.**
 
-面向跨境商家的商品承诺核验、客服回复与多平台商品信息修正工作台。
+ReLoop is an AI-assisted workspace for cross-border merchants who need to investigate customer complaints and correct product claims across channels. The team built it for a software competition. It connects the customer report, listing snapshots, product evidence, generated drafts, and human review in one saved case.
 
-ReLoop connects a customer complaint to a saved case. Merchants can compare what a listing promised with product evidence, draft a customer reply, and prepare corrections for Shopify, Amazon DE, and Alibaba.com. The workspace supports Chinese and English instructions.
+[![Foundation checks](https://github.com/bugfixer2627/ReLoop/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bugfixer2627/ReLoop/actions/workflows/ci.yml)
 
-## How it works
+## Key features
 
-| Step | In the workspace |
+- **Capture and investigate.** Save feedback against a private SKU or use the synthetic demo. Compare listing claims with specifications, merchant policy, and checked rule excerpts. Keep missing evidence and unverified customer observations visible.
+- **Draft and revise.** Generate customer-support replies and listing corrections for Shopify US, Amazon DE, and Alibaba.com. Use Chinese or English merchant instructions to revise individual drafts while retaining earlier versions.
+- **Review and manage cases.** Assign a reviewer, record a decision against the exact draft version and its sources, and track follow-up tasks. Search, resolve, and export cases within the signed-in workspace.
+
+## Technology stack
+
+| Layer | Technologies |
 | --- | --- |
-| **Capture** | Register a private product or load the synthetic example. Save the SKU, redacted customer message, and merchant instruction in Feedback. |
-| **Investigate** | Add specifications, support policies, listing snapshots, and checked rule excerpts in Rules & Sources. Run the investigation after supplying missing evidence. |
-| **Fix & Approve** | Generate and revise drafts, assign a reviewer by account ID, and sign off on each saved version against its sources. |
-| **Resolve** | Finish outstanding follow-up tasks and record a resolution note. Search and export matching cases from Case Management. |
+| Web and UI | Next.js App Router, React, TypeScript, Tailwind CSS |
+| API and workflows | Next.js route handlers, Zod, server-side OpenAI-compatible chat adapter |
+| Authentication and data | Supabase Auth, PostgreSQL via Supabase |
+| Verification | Vitest, Playwright, GitHub Actions |
 
-Approved drafts stay in ReLoop for human handoff. The app does not send customer replies or publish listings to marketplaces.
+## Architecture and workflow
+
+```mermaid
+flowchart LR
+    Merchant["Merchant"] --> UI["ReLoop workspace"]
+    Reviewer["Assigned reviewer"] --> UI
+    UI -->|"Submit credentials"| Login["Next.js login route"]
+    Login <-->|"Verify credentials at sign-in"| Auth["Supabase Auth"]
+    Login -->|"Issue signed session cookie"| UI
+    UI <-->|"Workspace requests and responses"| API["Next.js workspace API routes"]
+    API -->|"Validate the cookie locally"| Session["ReLoop signed-session guard"]
+    API --> Workflow["Generation, validation and version review"]
+    Workflow <-->|"Draft and revise"| AI["Compatible AI provider"]
+    API <-->|"Load and save cases"| DB[("PostgreSQL via Supabase")]
+    Workflow <-->|"Read evidence and record versions or reviews"| DB
+    DB --- Records["Case evidence, artifact versions and human decisions"]
+```
+
+The server validates provider output and checks it against saved evidence. A revision creates a new version. Its approval is recorded separately from earlier versions, and unresolved findings can block approval. See the [architecture notes](docs/ARCHITECTURE.md) and [API contract](docs/API_CONTRACT.md).
 
 ## Run locally
 
-Use the Node.js version in [`.node-version`](.node-version) and npm.
+Use Git, npm, and the Node.js version in [`.node-version`](.node-version).
 
 ```sh
 git clone https://github.com/bugfixer2627/ReLoop.git
@@ -35,51 +52,42 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000) to preview the public landing page. For the workspace, configure the services below, restart the server, and sign in at [`/login`](http://localhost:3000/login) with a provisioned Supabase Auth account.
+Open [localhost:3000](http://localhost:3000) for the public landing page. To use the full workspace, stop the server, copy [`.env.example`](.env.example) to `.env.local`, and configure a dedicated demo project. Keep secrets server-side and out of Git.
 
-### Configure the workspace
-
-Copy [`.env.example`](.env.example) to `.env.local` if you don't already have one. Keep credentials server-side and out of Git.
-
-| Capability | Settings |
+| Capability | Configuration |
 | --- | --- |
-| Sign-in and saved cases | `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` for a dedicated demo project |
-| Demo database setup | `DATABASE_URL` and, if needed, `DATABASE_SSL_CA_FILE` for the CLI |
-| AI drafts and translation previews | `LLM_BASE_URL`, `LLM_API_KEY`, and `LLM_MODEL` for an OpenAI-compatible chat service |
-| Voice instructions | Configured `TRANSCRIPTION_*` settings, local Whisper, or supported browser recognition. See [Voice setup](docs/VOICE_SETUP.md). |
+| Sign-in and saved cases | Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. |
+| Database setup | Set the CLI-only `DATABASE_URL` and, if needed, `DATABASE_SSL_CA_FILE`. See the [database notes](src/lib/db/README.md) before using an existing database. |
+| AI generation and translation preview | Configure `LLM_BASE_URL`, `LLM_API_KEY`, and `LLM_MODEL` for a compatible chat provider. |
+| Optional speech input | Use a separate transcription service, local Whisper, or supported browser recognition. See [voice setup](docs/VOICE_SETUP.md). |
 
-For a **new, dedicated demo database**, run these commands from the repository root. They apply the schema, load synthetic demo data, and create a Supabase Auth user. Save the printed credentials privately.
+For a new demo database, apply the schema, seed synthetic data, and provision a demo account. For an existing demo database, check its migration history in the [database notes](src/lib/db/README.md), then run `npm run db:apply` before restarting.
 
 ```sh
 npm run db:apply
 npm run db:seed
 npm run auth:create-demo-user
+npm run dev
 ```
 
-For an existing demo database, run `npm run db:apply` before starting this version. [Database notes](src/lib/db/README.md) cover migration and reset behavior.
+`npm run auth:create-demo-user` prints the generated credentials. Save them privately and sign in at [`/login`](http://localhost:3000/login). Each new account starts with its own case list.
 
-### Rehearse the demo
+1. In **Feedback**, select **Load synthetic example**, then **Save and analyze** to create the case. Redact customer identifiers before sending real information to the configured AI provider.
+2. Open the saved case to investigate and prepare drafts. For independent review, have the reviewer share their account ID from **Settings**. In **Manage case**, enter that ID in **Reviewer account ID** and save. The assigned case then appears in the reviewer's case list.
 
-1. Run `npm run auth:create-demo-user` once per tester. Each account starts with its own case list. Use **Feedback** and load the synthetic example to create a case.
-2. In **Fix & Approve**, generate corrections and select **Shopify US**. Open the listed rule sources and compare them with the saved draft.
-3. Confirm the source check, enter your rationale, and submit the approval. ReLoop records your account, source links, and decision for that version. Revising the draft opens a new review.
+## Repository structure
 
-### Use the private product workflow
+| Path | Contents |
+| --- | --- |
+| [`src/app/`](src/app/) | App Router pages and API route handlers |
+| [`src/components/`](src/components/) | Workspace UI and shared components |
+| [`src/lib/`](src/lib/) | Domain schemas, workflows, provider adapters, and data access |
+| [`supabase/`](supabase/) | PostgreSQL migrations and synthetic seed data |
+| [`scripts/`](scripts/) | Local setup, database, and verification tools |
+| [`tests/`](tests/) | Automated and browser workflow tests |
+| [`docs/`](docs/) | Architecture, API contracts, setup, and verification notes |
 
-1. Register a SKU in **Feedback** and save the case. Open **Rules & Sources** to add the product specification, support policy, and a snapshot for each platform you want to correct. Redact customer identifiers before submitting text to the configured AI provider.
-2. Add a checked market-law source and platform-rule source for each listing you plan to approve. Record the relevant excerpt, applicability, and checked date. Amazon DE uses beta German listing drafts for private products. The synthetic example starts with an English internal reviewer brief. Existing English briefs can be revised into German from **Fix & Approve**.
-3. Have the reviewer share their account ID from **Settings**. Assign them in **Manage case**. Their case list will include the assignment, and they can review drafts while the owner manages the case and sources.
-
-<details>
-<summary>Local network and startup options</summary>
-
-- If you use a proxy, add `HTTPS_PROXY`, `NODE_USE_ENV_PROXY=1`, and `NO_PROXY=localhost,127.0.0.1` to `.env.local`, then restart. For access from another device on your local network, add its ReLoop hostname or IP to `RELOOP_DEV_ORIGINS` and `NO_PROXY`.
-- On Windows, if npm fails with `UNABLE_TO_VERIFY_LEAF_SIGNATURE`, try `$env:NODE_USE_SYSTEM_CA = '1'` in PowerShell before rerunning `npm.cmd ci`.
-- To preview a production build locally, run `npm run build` followed by `npm start`.
-
-</details>
-
-## Verify
+## Testing and verification
 
 ```sh
 npm run security:check
@@ -88,22 +96,23 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-CI runs full and production dependency audits and the repository secret scan before lint, type checking, tests, and the Webpack build. Its browser workflows use isolated PostgreSQL, fixture AI, and signed test sessions. With the app running, `npm run smoke` checks basic HTTP behavior. See [verification](docs/VERIFICATION.md) for current CI and historical live-service evidence.
+The [accepted GitHub Actions run](https://github.com/bugfixer2627/ReLoop/actions/runs/48235011543) passed **231 default automated tests** and **all three browser workflows**, with **22 opt-in tests skipped**. Both npm audits reported zero vulnerabilities at verification, and the repository secret scan passed.
 
-## Project map
+The browser suite runs the production build with isolated PostgreSQL, a loopback AI fixture, and synthetic signed sessions. The [verification notes](docs/VERIFICATION.md) record the separate scope of historical live-service and speech checks.
 
-| Path | What lives there |
-| --- | --- |
-| [`src/app/`](src/app/) | Next.js App Router pages and API handlers |
-| [`src/lib/`](src/lib/) | Zod contracts, AI adapters, evidence and rule evaluation, and persistence |
-| [`supabase/`](supabase/) | PostgreSQL migrations and synthetic seed data |
-| [`scripts/`](scripts/) and [`tests/`](tests/) | Local service launchers, database tooling, and verification |
+## Team and contributions
 
-[Architecture](docs/ARCHITECTURE.md) · [API contract](docs/API_CONTRACT.md) · [Acceptance criteria](docs/ACCEPTANCE.md) · [Third-party credits](docs/THIRD_PARTY_COMPONENTS.md)
+- **Aditya Agrawal** led product, frontend, and demo work. He integrated the UI, refined the landing page, and contributed merchant routes and the review workspace. His later maintenance work includes dependency remediation, automated security checks, CI hardening, and repository documentation and hygiene. [Security and CI PR #10](https://github.com/bugfixer2627/ReLoop/pull/10) · [Landing integration](https://github.com/bugfixer2627/ReLoop/commit/4f4e9405c0e0f6cbb7145e594893a54bbe87dadc) · [Merchant routes and review](https://github.com/bugfixer2627/ReLoop/commit/a68eca02ba3357d563f2f1a2ad83548def72f5a5)
+- **scyvk2** contributed AI workflow integration and bilingual local speech support. [AI and speech integration](https://github.com/bugfixer2627/ReLoop/commit/18728e55d427cc9d5b06e558e4f650af867aa118)
+- **Kenneth Tan** contributed database and backend integration, including sign-in and workflow integration. [Sign-in and database integration](https://github.com/bugfixer2627/ReLoop/commit/fa11c5c3054c02fba9acd6baeea8cee19e9e58a3) · [Backend integration](https://github.com/bugfixer2627/ReLoop/commit/19772e0fe9d115d6268da1dd4f52233e41b41fb6)
 
-## License
+## Current limitations
 
-ReLoop's original software is available under the [MIT License](LICENSE). The
-ReLoop name, logos, and brand artwork are excluded from that grant. Third-party
-materials retain their own terms. See [UI attribution](docs/UI_ATTRIBUTION.md)
-and the [third-party credits](docs/THIRD_PARTY_COMPONENTS.md).
+- German Amazon DE listing generation is beta for private products. The synthetic case starts with an English internal reviewer brief, and an Amazon DE draft can be explicitly revised into German. German speech and Arabic generation are unavailable.
+- Full workspace use requires a configured Supabase project. AI generation requires a configured chat provider, and broad public use of paid AI requires usage controls.
+- Drafts require human approval. Review decisions are internal and carry no legal certification. Marketplace publishing and customer-message delivery remain manual.
+- Fixture-based CI verifies the application workflow under controlled conditions. Live-provider quality and hosted database reliability require independent verification.
+
+## Licence and attribution
+
+ReLoop's original software is available under the [MIT licence](LICENSE). ReLoop's name, logos, and brand artwork are outside that grant. Third-party materials retain their own terms. See the [UI attribution](docs/UI_ATTRIBUTION.md) and [third-party notices](docs/THIRD_PARTY_COMPONENTS.md).
