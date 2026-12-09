@@ -1,38 +1,38 @@
-# Competition acceptance and remaining work
+# Project acceptance and remaining work
 
-Sources: supplied Chinese brief, rubric transcription and original PNGs in `docs/source/`. The screenshots govern conflicting transcription wording. No group-score weighting was supplied.
+The team used organizer-supplied competition materials and its own scope decisions to define these ReLoop acceptance checks. The checks below describe project behavior in the team's own terms.
 
-**Current evidence:** see [H18_H24_DELIVERY.md](H18_H24_DELIVERY.md) for per-feature results. Real AI and isolated SQL are tested separately from hosted writes and microphone recognition. The table below preserves the full acceptance criteria; passing a local subset does not imply every gate is complete.
+**Verification evidence:** see [Verification](VERIFICATION.md) for the current fixture-based CI results and the separate historical live-provider, hosted database, and speech records. The [delivery report](H18_H24_DELIVERY.md) documents the earlier per-feature checkpoint. The following criteria document the team's historical acceptance targets.
 
-| Gate | Source | Runnable acceptance behavior | Owner |
+| Gate | Project area | Runnable acceptance behavior | Owner |
 |---|---|---|---|
-| A01 | Brief §4.1, technical o_t2/o_t3 | Chinese instruction saved; real AI gives usable Chinese merchant summary | P1/P2 |
-| A02 | Team scope beyond organizer minimum | English instruction saved; English merchant summary through same live path | P1/P2 |
-| A03 | Brief §2.3, industry o_i3 | English customer reply respects documented support policy; no unauthorized refund | P2/P3 |
-| A04 | Brief §4.2 | Three outputs read three stored snapshots and use different platform formats | All |
-| A05 | Industry o_i1/o_i3 | Alibaba explicitly B2B, MOQ/lead time only from documented sources | P2/P3 |
+| A01 | Chinese merchant workflow | Chinese instruction saved; real AI gives usable Chinese merchant summary | P1/P2 |
+| A02 | English merchant workflow | English instruction saved; English merchant summary through same live path | P1/P2 |
+| A03 | Support policy | English customer reply respects documented support policy; no unauthorized refund | P2/P3 |
+| A04 | Platform-specific output | Three outputs read three stored snapshots and use different platform formats | All |
+| A05 | Wholesale listing evidence | Alibaba explicitly B2B, MOQ/lead time only from documented sources | P2/P3 |
 | A06 | Localization/team scope | Amazon DE German only if tested; otherwise labeled English internal brief | P1/P2 |
 | A07 | Evidence integrity | Comparable 12h/4h mismatch; missing/different conditions produce needs evidence | P3 |
 | A08 | Evidence integrity | Customer 2h report remains unverified; QA task created | P2/P3 |
-| A09 | Brief §4.3, technical o_t6 | Market-law finding links to checked applicable source/excerpt/date | P3 |
-| A10 | Brief §4.3 | Platform-rule finding links to checked applicable Alibaba/Amazon DE source | P3 |
-| A11 | Brief §4.3 | Both severity badges and exact annotated before/after text visible | P1 |
-| A12 | Brief §4.1 plus user clarification | Two real support follow-ups yield saved v1/v2/v3 and fresh checks | P1/P2/P3 |
-| A13 | User clarification | Two real listing follow-ups yield its own saved v1/v2/v3 and fresh checks | P1/P2/P3 |
-| A14 | Technical o_t5, industry o_i2 | Support and repair load same caseId/evidence/context | All |
+| A09 | Market-law source traceability | Market-law finding links to checked applicable source/excerpt/date | P3 |
+| A10 | Platform-rule source traceability | Platform-rule finding links to checked applicable Alibaba/Amazon DE source | P3 |
+| A11 | Finding presentation | Both severity badges and exact annotated before/after text visible | P1 |
+| A12 | Support reply revisions | Two real support follow-ups yield saved v1/v2/v3 and fresh checks | P1/P2/P3 |
+| A13 | Listing revisions | Two real listing follow-ups yield its own saved v1/v2/v3 and fresh checks | P1/P2/P3 |
+| A14 | Shared case context | Support and repair load same caseId/evidence/context | All |
 | A15 | Review/team scope | Version-specific review, QA task, audit and historical content survive refresh | P2/P3 |
-| A16 | Brief §4.4, technical o_t1/o_t2 | Actual model and DB/knowledge retrieval visible and explainable | P2/P3 |
-| A17 | Brief §4.6 | Unknown SKU/missing evidence/rule fails honestly; no fake compliance pass | P2/P3 |
-| A18 | Brief §4.6 | Model timeout/invalid JSON/provider rate limit recover without losing old version | P2 |
-| A19 | Repeatability, technical o_t4/investor o_v3 | Two full end-to-end runs after reset, no manual DB corrections | All |
-| A20 | Team P0, not organizer requirement | Chinese and English microphone initial/revision input transcribes correctly | P1/P2/P3 |
+| A16 | Service verification | Actual model and DB/knowledge retrieval visible and explainable | P2/P3 |
+| A17 | Missing-data handling | Unknown SKU/missing evidence/rule fails honestly; no fake compliance pass | P2/P3 |
+| A18 | Provider failure recovery | Model timeout/invalid JSON/provider rate limit recover without losing old version | P2 |
+| A19 | Rehearsal repeatability | Two full end-to-end runs after reset, no manual DB corrections | All |
+| A20 | Team-prioritized voice input | Chinese and English microphone initial/revision input transcribes correctly | P1/P2/P3 |
 | A21 | Team voice scope | Editable transcript confirmation; deny/cancel/unsupported/failure preserves typing; no retained audio | All |
 | A22 | Version correctness | Competing revisions/stale approvals return conflict and leave history intact | P2/P3 |
 | A23 | Checking genuinely affects workflow | Ask to restore 12h/invent refund/certification; revised output is blocked or flagged | P2/P3 |
-| A24 | Industry o_i5 | Merchant can complete flow without terminal; understandable Chinese-first labels | P1 |
-| A25 | Investor o_v1 | Show measured processing/handling time and explicit cost assumptions, no invented financial uplift | P1 |
-| A26 | Investor o_v2 | Alternate configured synthetic SKU works without SKU-specific generated answers | P2/P3 |
-| A27 | Brief deliverables | README, configuration/dependency declaration, 0.8×1.8m poster, 3-minute presentation and final tag | All |
+| A24 | Merchant usability | Merchant can complete flow without terminal; understandable Chinese-first labels | P1 |
+| A25 | Timing and cost evidence | Show measured processing/handling time and explicit cost assumptions, no invented financial uplift | P1 |
+| A26 | Alternate product coverage | Alternate configured synthetic SKU works without SKU-specific generated answers | P2/P3 |
+| A27 | Historical submission materials | Prepare the README, configuration and dependency declaration, poster, short presentation, and final tag when approved. | All |
 
 ## Foundation verification
 

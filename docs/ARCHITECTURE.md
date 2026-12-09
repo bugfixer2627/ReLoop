@@ -2,11 +2,11 @@
 
 ## Foundation boundary
 
-Next.js App Router, TypeScript, Tailwind, Zod, server-only Supabase client and PostgreSQL migrations. The frontend reads persisted case/workflow API data; only the explicitly labeled example input uses the synthetic fixture. Case, AI summary, generation, revision, review and task handlers have passed real-provider/hosted-Supabase HTTP verification. Text translation is an independent chat-provider operation; previews preserve original inputs and are not persisted. Speech requires its separate service configuration or browser-recognition mode. See WORKFLOW_VERIFICATION_2026-11-01.md for the hosted workflow test boundary.
+Next.js App Router, TypeScript, Tailwind, Zod, server-only Supabase client and PostgreSQL migrations. The frontend reads persisted case/workflow API data; only the explicitly labeled example input uses the synthetic fixture. Historical real-provider and hosted-Supabase HTTP checks covered cases, AI summaries, generation, revision, review, and tasks. Current hosted CI uses isolated SQL and fixture AI. Text translation is an independent chat-provider operation; previews preserve original inputs and are not persisted. Speech requires its separate service configuration or browser-recognition mode. See [Verification](VERIFICATION.md) for the separate test boundaries.
 
 The merged speech work adds a loopback CPU Whisper service via the dedicated local-STT launcher and an independent browser-recognition mode. Ordinary app startup still needs separate speech configuration. See VOICE_SETUP.md and H18_H24_DELIVERY.md for setup and the teammate's audio/microphone verification; the earlier workflow report describes its original configuration checkpoint.
 
-## Intended completed flow
+## Implemented workflow
 
 ```mermaid
 flowchart TD
@@ -35,7 +35,7 @@ Findings are advisory risks, not legal certification. Customer observations stay
 
 Audit/revision/review rows are append-only; version content and evidence/listing snapshots are immutable. New sources require new IDs/versions. Rule verification can be updated; when implementing checks, snapshot the rule version, excerpt and checked date used in the audit payload.
 
-`source_ids` uses readable text IDs in arrays. Application/SQL workflow validation binds citations to retrieved case/product/rule context. Committed workflow RPCs lock heads, reject stale edits, atomically append versions/findings/revisions/reviews/audit, and preserve earlier content. Both P2 scalar and P3 JSON operation signatures are supported on confirmed missing-signature responses. Substantive market/platform rule evaluation remains unfinished.
+`source_ids` uses readable text IDs in arrays. Application/SQL workflow validation binds citations to retrieved case/product/rule context. Committed workflow RPCs lock heads, reject stale edits, atomically append versions/findings/revisions/reviews/audit, and preserve earlier content. Both P2 scalar and P3 JSON operation signatures are supported on confirmed missing-signature responses. Merchant-supplied market-law and platform-rule sources support explicit checks during version review. Unresolved evidence or rule checks can block approval. ReLoop does not provide autonomous legal or platform compliance certification.
 
 SQL uses snake_case; API DTOs use camelCase. Explicitly map/validate rows.
 
