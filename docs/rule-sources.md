@@ -1,13 +1,13 @@
 # Evidence and rule-source inventory
 
-The canonical synthetic fixture is `src/lib/fixtures/demo.json`. These are source records, not automatic legal determinations. Original project documents remain unchanged in `docs/source/`.
+The canonical synthetic fixture is `src/lib/fixtures/demo.json`. This inventory records evidence and candidate rule sources for review by the merchant or assigned reviewer. See [project acceptance](ACCEPTANCE.md) for the team's acceptance checks.
 
 | Record | Context | Content / verification boundary |
 |---|---|---|
 | SPEC-001 | Fictional RL-LAMP-01 | Documented synthetic maximum 4-hour runtime under stated brightness, starting charge, ambient temperature and protocol; source/snapshot versions must match |
 | POLICY-MERCHANT-001 | Fictional merchant policy | Support-policy context; generated replies must not invent refund, warranty or certification commitments |
 | LIST-SHOP-001 | Shopify US, B2C | Stored 12-hour listing snapshot, not a live seller connection |
-| LIST-AMZ-001 | Amazon Germany, B2C | Stored German 12-hour claim; output remains a labeled English internal brief |
+| LIST-AMZ-001 | Amazon Germany, B2C | Stored German 12-hour claim. The synthetic example starts with a labeled English internal reviewer brief. |
 | LIST-ALI-001 | Alibaba International, B2B | Stored wholesale snapshot; MOQ/lead time require explicit evidence |
 
 Exact IDs and conditions in the fixture/database govern when aliases above differ. Customer-reported 2 hours is an unverified observation, never proof of a defect. Missing conditions, undocumented sources, different products/versions, or differing qualifiers cannot establish a documented contradiction.

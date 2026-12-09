@@ -24,7 +24,7 @@ Exact resolved versions and transitive packages are in `package-lock.json`. No m
 | Crypgo UI source | Supplied public landing composition, integrated without a runtime package | Supplied attribution states MIT; see `docs/UI_ATTRIBUTION.md` |
 | ReLoop brand graphics | Supplied wordmarks, icons, process art and favicon | Project-owner supplied assets; use within authorized project scope |
 
-Transitive native/runtime components retain their own licenses in installed packages. No stock imagery or marketplace assets are used. The Spark sample avatar is excluded so the interface does not show a fictional person as a real user. The three rubric PNGs and Markdown source documents are user-supplied competition/project references; they are not claimed as ReLoop's original work. Merchant/product/customer/test data are synthetic and labeled. Rule links are public candidate references, not copied verified rule content or legal endorsements.
+Transitive native/runtime components retain their own licenses in installed packages. No stock imagery or marketplace assets are used. The Spark sample avatar is excluded so the interface does not show a fictional person as a real user. Organizer-supplied materials informed the initial competition scope. The [project acceptance checklist](ACCEPTANCE.md) summarizes the team's resulting implementation checks. Merchant/product/customer/test data are synthetic and labeled. Rule links are public candidate references, not copied verified rule content or legal endorsements.
 
 Node/npm, GitHub Actions and hosting/database/model services are tools/services, not evidence of live integrations. Production/provider terms and data-handling settings must be reviewed when actual service credentials are configured.
 

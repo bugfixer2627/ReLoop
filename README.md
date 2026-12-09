@@ -67,7 +67,7 @@ For an existing demo database, run `npm run db:apply` before starting this versi
 ### Use the private product workflow
 
 1. Register a SKU in **Feedback** and save the case. Open **Rules & Sources** to add the product specification, support policy, and a snapshot for each platform you want to correct. Redact customer identifiers before submitting text to the configured AI provider.
-2. Add a checked market-law source and platform-rule source for each listing you plan to approve. Record the relevant excerpt, applicability, and checked date. Amazon DE drafts use German copy for private products. Existing English briefs can be revised into German from **Fix & Approve**.
+2. Add a checked market-law source and platform-rule source for each listing you plan to approve. Record the relevant excerpt, applicability, and checked date. Amazon DE uses beta German listing drafts for private products. The synthetic example starts with an English internal reviewer brief. Existing English briefs can be revised into German from **Fix & Approve**.
 3. Have the reviewer share their account ID from **Settings**. Assign them in **Manage case**. Their case list will include the assignment, and they can review drafts while the owner manages the case and sources.
 
 <details>
@@ -82,12 +82,13 @@ For an existing demo database, run `npm run db:apply` before starting this versi
 ## Verify
 
 ```sh
+npm run security:check
 npm run check
 npx playwright install chromium
 npm run test:browser
 ```
 
-CI runs these checks against a local fixture database and AI endpoint. With the app running, `npm run smoke` checks basic HTTP behavior. See [verification](docs/VERIFICATION.md) for hosted, browser, and speech test coverage.
+CI runs full and production dependency audits and the repository secret scan before lint, type checking, tests, and the Webpack build. Its browser workflows use isolated PostgreSQL, fixture AI, and signed test sessions. With the app running, `npm run smoke` checks basic HTTP behavior. See [verification](docs/VERIFICATION.md) for current CI and historical live-service evidence.
 
 ## Project map
 
