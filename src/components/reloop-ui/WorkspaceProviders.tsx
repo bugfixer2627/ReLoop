@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
+import { usePathname } from 'next/navigation';
 import type { CaseInput } from '@/lib/frontend/case-validation';
 import type { InputLocale } from '@/lib/contracts';
 
@@ -10,6 +11,7 @@ type WorkspaceContextValue = {
   accessToken: string | null;
   userId: string | null;
   authReady: boolean;
+  demo: boolean;
   setAccessToken: (token: string, userId?: string) => void;
   clearAccessToken: () => void;
   feedbackDraft: RefObject<{ fields: Omit<CaseInput, 'feedbackLocale'> & { feedbackLocale: InputLocale }; saved: { id: string; input: CaseInput } | null } | null>;
@@ -45,6 +47,8 @@ function savePreferences(value: { locale: UiLocale; compact: boolean }) {
 }
 
 export function WorkspaceProviders({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const demo = pathname === '/demo' || pathname.startsWith('/demo/');
   const [accessToken, setToken] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -53,6 +57,7 @@ export function WorkspaceProviders({ children }: { children: ReactNode }) {
   const { locale, compact } = useMemo(() => readPreferences(rawPreferences), [rawPreferences]);
   useEffect(() => { document.documentElement.lang = locale; }, [locale]);
   useEffect(() => {
+    if (demo) return;
     let active = true;
     fetch('/api/auth/session', { cache: 'no-store', credentials: 'same-origin' })
       .then((response) => response.json())
@@ -63,19 +68,20 @@ export function WorkspaceProviders({ children }: { children: ReactNode }) {
       .catch(() => { if (active) setToken(null); })
       .finally(() => { if (active) setAuthReady(true); });
     return () => { active = false; };
-  }, []);
+  }, [demo]);
   const value = useMemo(() => ({
-    accessToken,
-    userId,
-    authReady,
-    setAccessToken: (token: string, id?: string) => { feedbackDraft.current = null; setToken(token ? 'session' : null); setUserId(id ?? null); },
-    clearAccessToken: () => { feedbackDraft.current = null; setToken(null); setUserId(null); },
+    accessToken: demo ? null : accessToken,
+    userId: demo ? null : userId,
+    authReady: demo || authReady,
+    demo,
+    setAccessToken: (token: string, id?: string) => { if (demo) return; feedbackDraft.current = null; setToken(token ? 'session' : null); setUserId(id ?? null); },
+    clearAccessToken: () => { if (demo) return; feedbackDraft.current = null; setToken(null); setUserId(null); },
     feedbackDraft,
     locale,
     toggleLocale: () => savePreferences({ locale: locale === 'en-US' ? 'zh-CN' : 'en-US', compact }),
     compact,
     toggleCompact: () => savePreferences({ locale, compact: !compact }),
-  }), [accessToken, userId, authReady, locale, compact]);
+  }), [accessToken, userId, authReady, demo, locale, compact]);
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
 }

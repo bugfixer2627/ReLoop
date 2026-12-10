@@ -42,7 +42,7 @@ export function ArtifactWorkspace({
   snapshots?: Listing[];
   findings: Finding[];
   revisions: RevisionEvent[];
-  accessToken: string;
+  accessToken: string | null;
   onRefresh: () => void;
   customerContext?: { feedbackText: string; feedbackLocale: string; policies: CaseBundle['evidence'] };
   rules?: CaseBundle['rules'];
@@ -50,7 +50,7 @@ export function ArtifactWorkspace({
   canEdit: boolean;
   canReview: boolean;
 }) {
-  const { locale } = useWorkspace();
+  const { locale, demo } = useWorkspace();
   const latest = useMemo(() => versions.slice().sort((left, right) => right.version - left.version), [versions]);
   const [selectedVersion, setSelectedVersion] = useState<number | null>(null);
   const [prompt, setPrompt] = useState('');
@@ -102,7 +102,7 @@ export function ArtifactWorkspace({
   }
 
   async function submitRevision(outputLocale?: 'de-DE') {
-    if (!canEdit || !current || !isCurrent || (!outputLocale && !prompt.trim()) || busy) return;
+    if (!accessToken || !canEdit || !current || !isCurrent || (!outputLocale && !prompt.trim()) || busy) return;
     setBusy('revise'); setError(null); setNotice(null);
     try {
       const instruction = prompt.trim() || (chinese ? '将此产品文案本地化为德语。保留证据、条件和不确定性。' : 'Localize this listing into German. Preserve evidence, conditions, and uncertainty.');
@@ -119,7 +119,7 @@ export function ArtifactWorkspace({
   }
 
   async function submitReview() {
-    if (!canReview || !current || !isCurrent || busy || needsConfirmation) return;
+    if (!accessToken || !canReview || !current || !isCurrent || busy || needsConfirmation) return;
     setBusy('review'); setError(null); setNotice(null);
     try {
       await reviewArtifact(accessToken, artifact.id, {
@@ -141,7 +141,7 @@ export function ArtifactWorkspace({
     <section className="card card-pad artifact-workspace">
       {current && canEdit && <div className="field"><label htmlFor={`instruction-locale-${artifact.id}`}>{chinese ? '指令与语音语言' : 'Instruction & voice language'}</label><select id={`instruction-locale-${artifact.id}`} className="select" value={instructionLocale ?? locale} disabled={!isCurrent || busy !== null} onChange={(event) => setInstructionLocale(event.target.value as InputLocale)}><option value="zh-CN">简体中文</option><option value="en-US">English</option></select></div>}
       <div className="card-title-row"><span className="card-title">{artifact.kind === 'support_reply' ? (chinese ? '客服回复' : 'Support reply') : (chinese ? '商品修订' : 'Listing correction')}</span><span className="badge badge-neutral">{current ? `v${current.version} · ${current.reviewStatus} · ${current.locale} · ${current.languageStatus}` : (chinese ? '无已保存版本' : 'No saved versions')}</span></div>
-      {current && <div className="artifact-saved-toolbar"><span className="muted">{chinese ? '已保存内容只读；修改指令会创建新版本。' : 'Saved content is read-only. Revision instructions create a new version.'}</span><button type="button" className="btn btn-soft btn-sm" onClick={copySaved}>{chinese ? '复制已保存文本' : 'Copy saved text'}</button></div>}
+      {current && <div className="artifact-saved-toolbar"><span className="muted">{demo ? (chinese ? '作品集演示的示例草稿。' : 'Sample draft in the portfolio demo.') : (chinese ? '已保存内容只读；修改指令会创建新版本。' : 'Saved content is read-only. Revision instructions create a new version.')}</span><button type="button" className="btn btn-soft btn-sm" onClick={copySaved}>{chinese ? '复制已保存文本' : 'Copy saved text'}</button></div>}
       <div className="artifact-layout"><div className="artifact-main">
       {listing && <div className="compare artifact-compare"><div className="compare-col"><div className="compare-label">{chinese ? '原始商品快照' : 'Original listing snapshot'}</div><p className="compare-text">{originalText(listing) || (chinese ? '快照没有可显示的文本字段。' : 'This snapshot has no displayable text fields.')}</p><small>{listing.id} · {listing.snapshotVersion}</small></div><div className="compare-col artifact-draft"><div className="compare-label">{chinese ? '已保存的修订草稿' : 'Saved correction draft'}</div>{current ? <ContentView content={current.content}/> : <p className="muted">{chinese ? '当前尚无已保存修订草稿。' : 'No correction draft has been saved yet.'}</p>}</div></div>}
       {!listing && current && (customerContext ? <div className="compare artifact-compare support-compare"><div className="compare-col"><div className="compare-label">{chinese ? '客户原话（未核实）' : 'Customer message (unverified)'}</div><p className="compare-text">{customerContext.feedbackText}</p><small>{customerContext.feedbackLocale}</small><div className="support-policies"><h3>{chinese ? '已保存的客服政策' : 'Stored support policy'}</h3>{customerContext.policies.length ? customerContext.policies.map((p) => <div key={p.id}><strong>{p.id}</strong><p>{p.content}</p></div>) : <p>{chinese ? '没有已保存的客服政策。' : 'No stored support policy.'}</p>}</div></div><div className="compare-col artifact-draft"><div className="compare-label">{chinese ? '已保存的回复草稿' : 'Saved reply draft'}</div><ContentView content={current.content}/></div></div> : <div className="artifact-draft"><ContentView content={current.content}/></div>)}
@@ -149,9 +149,9 @@ export function ArtifactWorkspace({
       {current && previous && <details className="version-comparison" open={comparePrevious} onToggle={(event) => setComparePrevious(event.currentTarget.open)}><summary>{chinese ? '对比已保存版本' : 'Compare saved versions'} v{previous.version} → v{current.version}</summary><div className="compare"><div className="compare-col"><strong>v{previous.version}</strong><p className="compare-text">{artifactText(previous.content)}</p></div><div className="compare-col artifact-draft"><strong>v{current.version}</strong><p className="compare-text">{artifactText(current.content)}</p></div></div></details>}
       {currentFindings.length > 0 && <details className="version-findings"><summary>{chinese ? '当前版本的核验结果' : 'Checks for selected version'} ({currentFindings.length})</summary>{currentFindings.map((f) => <p key={f.id} className="muted">{chinese ? f.explanationZh : f.explanationEn}</p>)}</details>}
       </div><aside className="artifact-side">
-      <h3>{chinese ? '修订历史' : 'Revision history'}</h3><div className="timeline version-timeline">{latest.map((v) => <button type="button" className={`timeline-item version-history-button ${current?.id === v.id ? 'selected' : ''}`} aria-pressed={current?.id === v.id} key={v.id} onClick={() => { setSelectedVersion(v.version); setNotice(null); setError(null); }}><span className={`timeline-dot ${v.reviewStatus === 'approved' ? 'done' : ''}`}/><span><strong>v{v.version} · {v.version === artifact.latestVersion ? (chinese ? '当前草稿' : 'Current draft') : (chinese ? '历史版本' : 'Previous draft')}</strong><small>{new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(v.createdAt))}</small><small>{v.reviewStatus} · {v.validationStatus}</small></span></button>)}</div>
+      <h3>{chinese ? '修订历史' : 'Revision history'}</h3><div className="timeline version-timeline">{latest.map((v) => <button type="button" className={`timeline-item version-history-button ${current?.id === v.id ? 'selected' : ''}`} aria-pressed={current?.id === v.id} key={v.id} onClick={() => { setSelectedVersion(v.version); setNotice(null); setError(null); }}><span className={`timeline-dot ${v.reviewStatus === 'approved' ? 'done' : ''}`}/><span><strong>v{v.version} · {v.version === artifact.latestVersion ? (chinese ? '当前草稿' : 'Current draft') : (chinese ? '历史版本' : 'Previous draft')}</strong><small>{new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: demo ? 'UTC' : undefined }).format(new Date(v.createdAt))}</small><small>{v.reviewStatus} · {v.validationStatus}</small></span></button>)}</div>
       {latest.length > 1 && <div className="version-selector"><label htmlFor={`version-${artifact.id}`}>{chinese ? '版本历史' : 'Version history'}</label><select id={`version-${artifact.id}`} value={current?.version} onChange={(event) => setSelectedVersion(Number(event.target.value))}>{latest.map((version) => <option key={version.id} value={version.version}>v{version.version} · {version.reviewStatus} · {version.createdAt}</option>)}</select></div>}
-      {history.length > 0 && <details className="revision-events"><summary>{chinese ? '已保存的修改指令' : 'Saved revision instructions'}</summary>{history.map((event) => <div className="revision-event" key={event.id}><span>v{event.fromVersion} → v{event.toVersion}</span><p>{event.promptText}</p><small>{event.promptLocale} · {new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(event.createdAt))}</small></div>)}</details>}
+      {history.length > 0 && <details className="revision-events"><summary>{chinese ? '已保存的修改指令' : 'Saved revision instructions'}</summary>{history.map((event) => <div className="revision-event" key={event.id}><span>v{event.fromVersion} → v{event.toVersion}</span><p>{event.promptText}</p><small>{event.promptLocale} · {new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: demo ? 'UTC' : undefined }).format(new Date(event.createdAt))}</small></div>)}</details>}
       </aside></div>
       {currentFindings.length > 0 && <div className="saved-findings">{currentFindings.map((finding) => <div className="finding" key={finding.id}><div className="finding-mark">{finding.severity === 'blocker' ? '!' : 'i'}</div><div><span className="badge badge-neutral">{finding.category} · {finding.severity}</span><p>{chinese ? finding.explanationZh : finding.explanationEn}</p>{(finding.originalSpan || finding.proposedSpan) && <div className="finding-diff"><div><strong>{chinese ? '原文' : 'Before'}</strong><p>{finding.originalSpan || '—'}</p></div><div><strong>{chinese ? '建议文本' : 'Proposed text'}</strong><p>{finding.proposedSpan || '—'}</p></div></div>}<small>{finding.sourceIds.join(' · ')}</small></div></div>)}</div>}
       {current && canEdit && <div className="artifact-revision"><div className="card-title-row"><label htmlFor={`prompt-${artifact.id}`} className="card-title">{chinese ? '对话修订' : 'Conversational revision'}</label><span className="badge badge-neutral">{isCurrent ? (chinese ? '当前版本' : 'Current version') : (chinese ? '历史版本' : 'Historical version')}</span></div><textarea id={`prompt-${artifact.id}`} name="promptText" className="textarea" rows={2} maxLength={4000} value={prompt} disabled={!isCurrent || busy !== null} onChange={(event) => setPrompt(event.target.value)} placeholder={chinese ? '输入后续修改指令…' : 'Describe the revision…'}/><VoiceInput inputLocale={instructionLocale ?? locale} disabled={!isCurrent || busy !== null} onConfirmed={(value) => setPrompt((currentPrompt) => currentPrompt ? `${currentPrompt}\n${value}` : value)}/><div className="artifact-actions">
@@ -194,7 +194,7 @@ export function ArtifactWorkspace({
         </div>
         <p className="muted">{chinese ? '审核结果保存到此草稿版本。' : 'Your decision is saved to this draft version.'}</p>
       </div>}
-      <dialog ref={reviewDialog} className="review-confirmation" aria-labelledby={`review-title-${artifact.id}`}><h2 id={`review-title-${artifact.id}`}>{chinese ? '确认审核决定' : 'Confirm review decision'}</h2><p>{chinese ? '版本' : 'Version'} {current?.version} · {decision} · {role}</p><p>{chinese ? '只有服务器保存成功后才会更新审核状态。不会发布到外部店铺。' : 'Review status changes only after the server confirms the save. Nothing is published to a storefront.'}</p><div className="artifact-actions"><button type="button" className="btn btn-soft" autoFocus onClick={() => reviewDialog.current?.close()}>{chinese ? '取消' : 'Cancel'}</button><button type="button" className="btn btn-primary" onClick={() => { reviewDialog.current?.close(); void submitReview(); }}>{chinese ? '确认并保存' : 'Confirm & save'}</button></div></dialog>
+      {canReview && <dialog ref={reviewDialog} className="review-confirmation" aria-labelledby={`review-title-${artifact.id}`}><h2 id={`review-title-${artifact.id}`}>{chinese ? '确认审核决定' : 'Confirm review decision'}</h2><p>{chinese ? '版本' : 'Version'} {current?.version} · {decision} · {role}</p><p>{chinese ? '只有服务器保存成功后才会更新审核状态。不会发布到外部店铺。' : 'Review status changes only after the server confirms the save. Nothing is published to a storefront.'}</p><div className="artifact-actions"><button type="button" className="btn btn-soft" autoFocus onClick={() => reviewDialog.current?.close()}>{chinese ? '取消' : 'Cancel'}</button><button type="button" className="btn btn-primary" onClick={() => { reviewDialog.current?.close(); void submitReview(); }}>{chinese ? '确认并保存' : 'Confirm & save'}</button></div></dialog>}
       {notice && <p className="api-notice" role="status">{notice}</p>}
       {error && <p className="api-error" role="alert">{error}</p>}
       <div className="artifact-sources"><span>{chinese ? '关联来源' : 'Source IDs'}:</span> {current?.sourceIds.join(' · ') || (listing ? `${listing.id} · ${listing.snapshotVersion}` : '—')}</div>

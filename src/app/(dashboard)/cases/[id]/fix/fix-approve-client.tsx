@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArtifactWorkspace } from '@/components/reloop-ui/ArtifactWorkspace';
 import { CaseStatusBadge, PageHeading, WorkspaceShell } from '@/components/reloop-ui/WorkspaceShell';
+import { useDemoHref } from '@/components/reloop-ui/DemoData';
 import { useWorkspace } from '@/components/reloop-ui/WorkspaceProviders';
 import { useCaseBundle } from '@/components/reloop-ui/useCaseBundle';
 import { ApiRequestError, casePlatformLabel, generateSupport, isUnavailable, repairListings, saveTask } from '@/lib/frontend/api-client';
@@ -17,7 +18,8 @@ import { requestMessage } from '@/lib/frontend/request-message';
 
 export default function FixApproveClient({ caseId }: { caseId: string }) {
   const { bundle, loading, error, retry } = useCaseBundle(caseId);
-  const { accessToken, locale } = useWorkspace();
+  const { accessToken, locale, demo } = useWorkspace();
+  const href = useDemoHref();
   const [platform, setPlatform] = useState<Platform>('shopify_us');
   const [busy, setBusy] = useState<'support' | 'repair' | null>(null);
   const [taskBusy, setTaskBusy] = useState<string | null>(null);
@@ -43,8 +45,8 @@ export default function FixApproveClient({ caseId }: { caseId: string }) {
   const listingArtifact = bundle?.artifacts.find((artifact) => artifact.kind === 'listing_correction' && artifact.platform === platform);
   const versions = bundle?.versions ?? [];
   const findings = bundle?.findings ?? [];
-  const canEdit = bundle?.access?.role !== 'reviewer';
-  const canReview = bundle?.access?.role === 'reviewer' || (!!bundle?.case.synthetic && !bundle.access?.reviewerUserId);
+  const canEdit = !demo && bundle?.access?.role !== 'reviewer';
+  const canReview = !demo && (bundle?.access?.role === 'reviewer' || (!!bundle?.case.synthetic && !bundle.access?.reviewerUserId));
   const pendingListings = platformSchema.options.filter((id) => bundle?.listings.some((item) => item.platform === id)
     && !bundle.artifacts.some((item) => item.kind === 'listing_correction' && item.platform === id));
   const zh = locale === 'zh-CN';
@@ -109,14 +111,14 @@ export default function FixApproveClient({ caseId }: { caseId: string }) {
         {!loading && (error || !bundle) && <CaseLoadProblem message={error ?? text.missing} locale={locale} destination="fix" retry={retry}/>}
         {!loading && !error && bundle && <>
           <PageHeading eyebrow={`${bundle.case.id.slice(0, 8).toUpperCase()} · ${bundle.case.sku}`} title={text.title} description={`${text.channel}: ${casePlatformLabel(bundle.case.channel)} · ${bundle.product.name}`} actions={<CaseStatusBadge status={bundle.case.status} locale={locale}/>}/>
-          <p className="muted fix-intro">{text.prompt} {text.notPublished}</p>
-          <CaseManagementActions bundle={bundle} onSaved={refresh}/>
+          <p className="muted fix-intro">{demo ? (zh ? '以下为已完成的示例草稿和审核记录。作品集演示中无法生成、修订或提交审核。' : 'These are completed sample drafts and review records. Generation, revision and review submissions are unavailable in the portfolio demo.') : `${text.prompt} ${text.notPublished}`}</p>
+          {!demo && <CaseManagementActions bundle={bundle} onSaved={refresh}/>}
           {canEdit && !canReview && <p className="api-notice">{zh ? '独立审核人可提交审核决定。' : 'The assigned reviewer records the review decision.'}</p>}
-          <section className="card card-pad fix-case-context"><div><span className="compare-label">{locale === 'zh-CN' ? '当前案例的客户原话（未核实）' : 'Customer statement for this case (unverified)'}</span><p className="transcript">{bundle.case.feedbackText}</p></div><div><span className="compare-label">{locale === 'zh-CN' ? '商家指令' : 'Merchant instruction'}</span><p className="compare-text">{bundle.case.merchantInstruction}</p><Link className="card-link" href={`/cases/${caseId}/detail`}>{locale === 'zh-CN' ? '案例详情与证据' : 'Case details & evidence'}</Link></div></section>
+          <section className="card card-pad fix-case-context"><div><span className="compare-label">{locale === 'zh-CN' ? '当前案例的客户原话（未核实）' : 'Customer statement for this case (unverified)'}</span><p className="transcript">{bundle.case.feedbackText}</p></div><div><span className="compare-label">{locale === 'zh-CN' ? '商家指令' : 'Merchant instruction'}</span><p className="compare-text">{bundle.case.merchantInstruction}</p><Link className="card-link" href={href(`/cases/${caseId}/detail`)}>{locale === 'zh-CN' ? '案例详情与证据' : 'Case details & evidence'}</Link></div></section>
           {actionError && <div className="api-error" role="alert">{actionError}</div>}
           <section className="card card-pad artifact-section">
             <div className="card-title-row"><h2 className="card-title">{text.support}</h2><span className="badge badge-neutral">{locale === 'zh-CN' ? '当前案例' : 'Current case'} · {bundle.case.id.slice(0,8)}</span></div>
-            {supportArtifact ? <ArtifactWorkspace key={supportArtifact.id} artifact={supportArtifact} customerContext={{ feedbackText: bundle.case.feedbackText, feedbackLocale: bundle.case.feedbackLocale, policies: bundle.evidence.filter((e) => e.kind === 'support_policy') }} versions={versions.filter((version) => version.artifactId === supportArtifact.id)} findings={findings} revisions={bundle.revisions} accessToken={accessToken!} onRefresh={refresh} synthetic={bundle.case.synthetic} canEdit={canEdit} canReview={canReview}/> : <div className="empty-state"><strong>{text.noSupport}</strong>{canEdit && <button className="btn btn-primary btn-sm" type="button" disabled={busy !== null} onClick={() => createDraft('support')}>{busy === 'support' ? (zh ? '正在生成…' : 'Generating…') : text.generateSupport}<Icon name="sparkle" size={13}/></button>}</div>}
+            {supportArtifact ? <ArtifactWorkspace key={supportArtifact.id} artifact={supportArtifact} customerContext={{ feedbackText: bundle.case.feedbackText, feedbackLocale: bundle.case.feedbackLocale, policies: bundle.evidence.filter((e) => e.kind === 'support_policy') }} versions={versions.filter((version) => version.artifactId === supportArtifact.id)} findings={findings} revisions={bundle.revisions} accessToken={accessToken} onRefresh={refresh} synthetic={bundle.case.synthetic} canEdit={canEdit} canReview={canReview}/> : <div className="empty-state"><strong>{text.noSupport}</strong>{canEdit && <button className="btn btn-primary btn-sm" type="button" disabled={busy !== null} onClick={() => createDraft('support')}>{busy === 'support' ? (zh ? '正在生成…' : 'Generating…') : text.generateSupport}<Icon name="sparkle" size={13}/></button>}</div>}
           </section>
           <section className="card card-pad artifact-section">
             <div className="card-title-row"><h2 className="card-title">{text.listings}</h2>
@@ -127,16 +129,16 @@ export default function FixApproveClient({ caseId }: { caseId: string }) {
             <div className="toolbar platform-toolbar" role="group" aria-label={text.listings}>
               {Object.entries(platformDefinitions).map(([id, definition]) => <button key={id} className={`tab ${platform === id ? 'active' : ''}`} type="button" aria-pressed={platform === id} onClick={() => setPlatform(platformSchema.parse(id))}>{zh ? definition.labelZh : definition.label}</button>)}
             </div>
-            {listingArtifact && <ArtifactWorkspace key={listingArtifact.id} artifact={listingArtifact} versions={versions.filter((version) => version.artifactId === listingArtifact.id)} listing={listing} snapshots={bundle.listings.filter((item) => item.platform === platform)} rules={bundle.rules} findings={findings} revisions={bundle.revisions} accessToken={accessToken!} onRefresh={refresh} synthetic={bundle.case.synthetic} canEdit={canEdit} canReview={canReview}/>}
+            {listingArtifact && <ArtifactWorkspace key={listingArtifact.id} artifact={listingArtifact} versions={versions.filter((version) => version.artifactId === listingArtifact.id)} listing={listing} snapshots={bundle.listings.filter((item) => item.platform === platform)} rules={bundle.rules} findings={findings} revisions={bundle.revisions} accessToken={accessToken} onRefresh={refresh} synthetic={bundle.case.synthetic} canEdit={canEdit} canReview={canReview}/>}
             {!listingArtifact && <div className="empty-state"><strong>{text.noListing}</strong>
-              {listing ? <small>{listing.id} · {listing.snapshotVersion}</small> : canEdit && <Link href={`/rules?caseId=${caseId}`} className="card-link">{zh ? '添加商品快照' : 'Add a listing snapshot'}</Link>}
+              {listing ? <small>{listing.id} · {listing.snapshotVersion}</small> : canEdit && <Link href={href(`/rules?caseId=${caseId}`)} className="card-link">{zh ? '添加商品快照' : 'Add a listing snapshot'}</Link>}
             </div>}
           </section>
           <div className="dashboard-grid fix-history-grid">
             <section className="card card-pad"><div className="card-title-row"><span className="card-title">{text.tasks}</span><span className="case-count">{bundle.tasks.length}</span></div>{canEdit && <div className="task-actions"><button className="btn btn-soft btn-sm" type="button" disabled={taskBusy !== null} onClick={() => createFollowUp('qa')}>{taskBusy === 'qa' ? '…' : text.qaTask}</button><button className="btn btn-soft btn-sm" type="button" disabled={taskBusy !== null} onClick={() => createFollowUp('compliance')}>{taskBusy === 'compliance' ? '…' : text.complianceTask}</button></div>}{bundle.tasks.length === 0 ? <p className="muted">{text.noTasks}</p> : <div className="timeline">{bundle.tasks.map((task) => <article className="timeline-item" key={task.id}><span className={`timeline-dot ${task.state === 'done' ? 'done' : ''}`}/><div><h4>{task.title}</h4><p>{task.assignedRole} · {task.state}</p><small>{task.description}</small>{canEdit && <button type="button" className="btn btn-soft btn-sm task-state-action" disabled={taskBusy !== null} onClick={() => changeTask(task)}>{taskBusy === task.id ? "…" : task.state === "done" ? (locale === "zh-CN" ? "重新打开" : "Reopen") : (locale === "zh-CN" ? "标记完成" : "Mark done")}</button>}</div></article>)}</div>}</section>
-            <section className="card card-pad"><div className="card-title-row"><span className="card-title">{text.audit}</span><span className="case-count">{bundle.audit.length}</span></div>{bundle.audit.length === 0 ? <p className="muted">{text.noAudit}</p> : <div className="timeline">{bundle.audit.map((event) => <article className="timeline-item" key={event.id}><span className="timeline-dot done"/><div><h4>{event.action}</h4><p>{event.actorRole} · {new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(event.createdAt))}</p></div></article>)}</div>}</section>
+            <section className="card card-pad"><div className="card-title-row"><span className="card-title">{text.audit}</span><span className="case-count">{bundle.audit.length}</span></div>{bundle.audit.length === 0 ? <p className="muted">{text.noAudit}</p> : <div className="timeline">{bundle.audit.map((event) => <article className="timeline-item" key={event.id}><span className="timeline-dot done"/><div><h4>{event.action}</h4>{demo && event.action === 'artifact_reviewed' && <p>v{String(event.payload.version)} · {String(event.payload.decision)} · {String(event.payload.comment)}</p>}<p>{event.actorRole} · {new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: demo ? 'UTC' : undefined }).format(new Date(event.createdAt))}</p></div></article>)}</div>}</section>
           </div>
-          <Link className="card-link case-back-link" href={`/cases/${caseId}`}><span aria-hidden="true">←</span>{locale === 'zh-CN' ? '返回案例核验' : 'Back to claim investigation'}</Link>
+          <Link className="card-link case-back-link" href={href(`/cases/${caseId}`)}><span aria-hidden="true">←</span>{locale === 'zh-CN' ? '返回案例核验' : 'Back to claim investigation'}</Link>
         </>}
       </div>
     </WorkspaceShell>
