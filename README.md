@@ -4,6 +4,8 @@
 
 ReLoop is an AI-assisted workspace for cross-border merchants who need to investigate customer complaints and correct product claims across channels. The team built it for a software competition. It connects the customer report, listing snapshots, product evidence, generated drafts, and human review in one saved case.
 
+**[Live Demo](https://re-loop-gold.vercel.app/login)**. On the login page, select **Explore Demo**.
+
 [![Foundation checks](https://github.com/bugfixer2627/ReLoop/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bugfixer2627/ReLoop/actions/workflows/ci.yml)
 
 ## Portfolio Demo
