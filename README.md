@@ -6,9 +6,13 @@ ReLoop is an AI-assisted workspace for cross-border merchants who need to invest
 
 [![Foundation checks](https://github.com/bugfixer2627/ReLoop/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bugfixer2627/ReLoop/actions/workflows/ci.yml)
 
+## Portfolio Demo
+
+From the login page, select **Explore Demo**. No account is required. Browse fictional cases, investigations, pre-generated AI examples, and review records. All displayed data is synthetic. Live generation and database operations are disabled in the demo. The original authenticated workspace remains available in configured environments.
+
 ## Key features
 
-- **Capture and investigate.** Save feedback against a private SKU or use the synthetic demo. Compare listing claims with specifications, merchant policy, and checked rule excerpts. Keep missing evidence and unverified customer observations visible.
+- **Capture and investigate.** Save feedback against a private SKU or load a synthetic example in the signed-in workspace. Compare listing claims with specifications, merchant policy, and checked rule excerpts. Keep missing evidence and unverified customer observations visible.
 - **Draft and revise.** Generate customer-support replies and listing corrections for Shopify US, Amazon DE, and Alibaba.com. Use Chinese or English merchant instructions to revise individual drafts while retaining earlier versions.
 - **Review and manage cases.** Assign a reviewer, record a decision against the exact draft version and its sources, and track follow-up tasks. Search, resolve, and export cases within the signed-in workspace.
 
@@ -94,11 +98,12 @@ npm run security:check
 npm run check
 npx playwright install chromium
 npm run test:browser
+RELOOP_DEMO_BROWSER=1 npm exec -- vitest run tests/portfolio-demo.browser.test.ts --reporter=verbose
 ```
 
 The [accepted GitHub Actions run](https://github.com/bugfixer2627/ReLoop/actions/runs/48235011543) passed **231 default automated tests** and **all three browser workflows**, with **22 opt-in tests skipped**. Both npm audits reported zero vulnerabilities at verification, and the repository secret scan passed.
 
-The browser suite runs the production build with isolated PostgreSQL, a loopback AI fixture, and synthetic signed sessions. The [verification notes](docs/VERIFICATION.md) record the separate scope of historical live-service and speech checks.
+The authenticated browser suite runs the production build with isolated PostgreSQL, a loopback AI fixture, and synthetic signed sessions. CI also runs the portfolio demo on the same Chromium installation, with a credential-free desktop case and a mobile case using dummy credentials and loopback service traps. See the [verification notes](docs/VERIFICATION.md) for PowerShell commands and the scope of historical live-service and speech checks.
 
 ## Team and contributions
 

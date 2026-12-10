@@ -6,6 +6,10 @@
 
 After `npm run build`, run `npx playwright install chromium` and `npm run test:browser` for the CI browser suite. It uses Next.js, Chromium, embedded PostgreSQL, a loopback AI fixture, and a signed test session. It covers Chinese and English merchant workflows, browser navigation during feedback entry, partial generation and retry, multi-version review, tasks, and reload. The mobile browser test covers beta German Amazon DE listing generation and reviewer sign-off for a private product using fixture data. `node scripts/test-browser-workflows.mjs` runs the configured AI provider with the same isolated SQL boundary.
 
+CI also runs the separate portfolio demo browser suite on the same Chromium installation and production build. Run it locally after the build with `RELOOP_DEMO_BROWSER=1 npm exec -- vitest run tests/portfolio-demo.browser.test.ts --reporter=verbose`. In PowerShell, set `$env:RELOOP_DEMO_BROWSER = '1'` before running the same `npm exec` command.
+
+The demo suite checks anonymous desktop navigation without service credentials and mobile navigation with dummy credentials pointing to loopback traps. It checks that demo browsing creates no session and makes no workspace API, database, AI, or transcription requests. It also exercises direct links, the original sign-in gate, and unauthenticated rejection by the case API.
+
 With the app running, `npm run smoke` checks basic page responses, access protection, health, and speech request handling. `GET /api/health` probes database reachability and reports whether model and speech adapters are configured.
 
 ## Recorded results
