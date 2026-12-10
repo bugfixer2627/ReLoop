@@ -56,6 +56,10 @@ export default function LoginPage() {
               {error && <p className="login-error" role="alert">{error}</p>}
               <button className="btn btn-primary login-submit" type="submit" disabled={loading}>{loading ? (zh ? '正在登录…' : 'Signing in…') : (zh ? '登录工作区' : 'Sign in')}<Icon name="arrow" size={16}/></button>
             </form>
+            <div className="login-demo-entry">
+              <Link href="/demo" className="btn btn-soft login-submit">{zh ? '探索演示' : 'Explore Demo'}<Icon name="arrow" size={16}/></Link>
+              <p className="muted">{zh ? '使用示例数据探索 ReLoop，无需账户。' : 'Explore ReLoop with sample data. No account required.'}</p>
+            </div>
           </section>
           <p className="login-bottom">{zh ? '使用 Supabase Auth 管理的工作区账户登录。' : 'Sign in with your Supabase Auth workspace account.'}</p>
         </div>

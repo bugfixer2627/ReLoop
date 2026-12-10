@@ -7,7 +7,7 @@ import { platformSchema } from '@/lib/contracts';
 import { platformLabel } from '@/lib/config/platforms';
 
 export default function SettingsPage() {
-  const { locale, toggleLocale, compact, toggleCompact, userId } = useWorkspace();
+  const { locale, toggleLocale, compact, toggleCompact, userId, demo } = useWorkspace();
   const zh = locale === 'zh-CN';
   return <WorkspaceShell title={zh ? '设置' : 'Settings'}><div className="page">
     <PageHeading title={zh ? '工作区设置' : 'Workspace settings'} description={zh ? '管理本机显示偏好，了解当前工作区的访问与审核方式。' : 'Your display preferences, workspace access and review safeguards.'}/>
@@ -18,13 +18,13 @@ export default function SettingsPage() {
         <p className="muted">{zh ? '偏好会自动保存；若浏览器禁止存储，则仅在本次会话有效。' : 'Preferences save automatically; if browser storage is blocked they last for this session only.'}</p>
       </section>
       <section className="card card-pad"><h2 className="card-title">{zh ? '审核账户' : 'Review account'}</h2>
-        <p>{zh ? '将你的账户 ID 交给案例所有者，对方可将案例指派给你审核。' : 'Give your account ID to the case owner so they can assign you as reviewer.'}</p>
+        <p>{demo ? (zh ? '作品集演示中不使用真实账户。' : 'Account management is unavailable in the portfolio demo.') : (zh ? '将你的账户 ID 交给案例所有者，对方可将案例指派给你审核。' : 'Give your account ID to the case owner so they can assign you as reviewer.')}</p>
         {userId && <code className="account-id" translate="no">{userId}</code>}
       </section>
     </div><div className="investigation-column">
       <section className="card card-pad"><h2 className="card-title">{zh ? '平台上下文' : 'Marketplace contexts'}</h2>{platformSchema.options.map((id) => <div className="setting-row" key={id}><div><h3>{platformLabel(id, locale)}</h3><p>{zh ? '导入快照，不是已连接的卖家账户' : 'Imported snapshots, not a connected seller account'}</p></div><span className="badge badge-neutral">{zh ? '快照' : 'Snapshots'}</span></div>)}</section>
       <section className="card card-pad"><h2 className="card-title">{zh ? '审核原则' : 'Review policy'}</h2><div className="setting-row"><div><h3>{zh ? '人工确认' : 'Human decision'}</h3><p>{zh ? '草稿必须通过服务器审核操作保存决定。批准不代表发布到店铺。' : 'Review decisions must be confirmed by the server. Approval does not publish to a storefront.'}</p></div><span className="badge badge-review">{zh ? '必须' : 'Required'}</span></div><p className="muted">{zh ? '客服回复只能使用已有证据和商家授权。自动发布未提供，也不能在此开启。' : 'Support replies must follow documented evidence and merchant authorization. Auto-publishing is unavailable and cannot be enabled here.'}</p></section>
-      <section className="card card-pad"><Unavailable title={zh ? '通知设置暂不可用' : 'Notification preferences unavailable'}>{zh ? '没有通知接口或用户接收人记录，不能保存提醒设置。' : 'No notification API or user recipient records are available to save alert settings.'}</Unavailable></section>
+      {!demo && <section className="card card-pad"><Unavailable title={zh ? '通知设置暂不可用' : 'Notification preferences unavailable'}>{zh ? '没有通知接口或用户接收人记录，不能保存提醒设置。' : 'No notification API or user recipient records are available to save alert settings.'}</Unavailable></section>}
     </div></div>
   </div></WorkspaceShell>;
 }

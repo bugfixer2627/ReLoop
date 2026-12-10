@@ -251,6 +251,11 @@
 .reloop-ui .login-password { position:relative; }.reloop-ui .login-password input { padding-right:60px; }
 .reloop-ui .password-toggle { position:absolute; right:14px; top:50%; transform:translateY(-50%); font-size:10px; color:#7e907f; border:0; background:transparent; }
 .reloop-ui .brand-login-card .login-options { font-weight:400; font-size:11px; margin:22px 0 26px; }.reloop-ui .brand-login-card .login-options label { font-size:11px; }
+.reloop-ui .login-demo-entry { margin-top:16px; }
+.reloop-ui .login-demo-entry .muted { margin:8px 0 0; }
+.reloop-ui .demo-context { flex-wrap:wrap; }
+.reloop-ui .demo-context .demo-exit { white-space:nowrap; }
+.reloop-ui.demo-workspace .table-wrap, .reloop-ui.demo-workspace .chart-data { position:relative; }
 .reloop-ui .login-submit { width:100%; font-size:13px; font-weight:500; border-radius:11px; padding:14px; }
 .reloop-ui .login-demo-note { display:flex; gap:10px; padding:13px; border:1px solid #e9f1df; background:#f8fbee; color:#6d8154; border-radius:10px; }
 .reloop-ui .login-demo-note svg { flex:none; margin-top:2px; }.reloop-ui .login-demo-note p { font-size:10px; line-height:1.7; margin:0; }

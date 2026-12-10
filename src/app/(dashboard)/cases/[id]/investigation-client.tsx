@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { CaseStatusBadge, PageHeading, WorkspaceShell } from '@/components/reloop-ui/WorkspaceShell';
 import { useCaseBundle } from '@/components/reloop-ui/useCaseBundle';
+import { useDemoHref } from '@/components/reloop-ui/DemoData';
 import { useWorkspace } from '@/components/reloop-ui/WorkspaceProviders';
 import { analyzeCase, casePlatformLabel } from '@/lib/frontend/api-client';
 import { requestMessage } from '@/lib/frontend/request-message';
@@ -37,7 +38,8 @@ function artifactSummary(content: ArtifactContent) {
 
 export default function InvestigationClient({ caseId }: { caseId: string }) {
   const { bundle, loading, error, retry } = useCaseBundle(caseId);
-  const { locale, accessToken } = useWorkspace();
+  const { locale, accessToken, demo } = useWorkspace();
+  const href = useDemoHref();
   const [analyzing, setAnalyzing] = useState(false);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const text = locale === 'zh-CN' ? {
@@ -62,7 +64,7 @@ export default function InvestigationClient({ caseId }: { caseId: string }) {
     .sort((left, right) => right.version - left.version)[0];
 
   async function runAnalysis() {
-    if (!accessToken || analyzing) return;
+    if (demo || !accessToken || analyzing) return;
     setAnalyzing(true); setAnalysisError(null);
     try { await analyzeCase(accessToken, caseId); }
     catch (reason) { setAnalysisError(requestMessage(reason, locale, 'analysis')); }
@@ -75,22 +77,22 @@ export default function InvestigationClient({ caseId }: { caseId: string }) {
         {loading && <div className="card card-pad api-state" role="status">{text.loading}</div>}
         {!loading && (error || !bundle) && <CaseLoadProblem message={error ?? text.missing} locale={locale} destination="investigation" retry={retry}/>}
         {!loading && !error && bundle && <>
-          <PageHeading eyebrow={`${text.data} · ${bundle.case.id.slice(0, 8).toUpperCase()}`} title={text.title} description={`${bundle.product.name} · ${bundle.case.sku} · ${casePlatformLabel(bundle.case.channel)}`} actions={<Link href={`/cases/${bundle.case.id}/fix`} className="btn btn-primary btn-sm">{text.next}<Icon name="arrow" size={14}/></Link>}/>
+          <PageHeading eyebrow={`${text.data} · ${bundle.case.id.slice(0, 8).toUpperCase()}`} title={text.title} description={`${bundle.product.name} · ${bundle.case.sku} · ${casePlatformLabel(bundle.case.channel)}`} actions={<Link href={href(`/cases/${bundle.case.id}/fix`)} className="btn btn-primary btn-sm">{text.next}<Icon name="arrow" size={14}/></Link>}/>
           {bundle.case.synthetic && <span className="badge badge-neutral">{text.synthetic}</span>}
-          <SavedCaseIdentity caseRecord={bundle.case} product={bundle.product} locale={locale}/>
+          <SavedCaseIdentity caseRecord={bundle.case} product={bundle.product} locale={locale} readOnly={demo}/>
           <div className="metrics-grid investigation-metrics">
             <div className="card metric-card"><div className="metric-label">{locale === 'zh-CN' ? '案例状态' : 'Case status'}</div><CaseStatusBadge status={bundle.case.status} locale={locale}/></div>
             <div className="card metric-card"><div className="metric-label">{locale === 'zh-CN' ? '已保存发现' : 'Saved findings'}</div><div className="metric-value">{bundle.findings.length}</div></div>
             <div className="card metric-card metric-accent"><div className="metric-label">{locale === 'zh-CN' ? '有记录的来源' : 'Documented sources'}</div><div className="metric-value">{bundle.evidence.filter((s) => s.verificationStatus === 'documented').length}</div></div>
             <div className="card metric-card"><div className="metric-label">{locale === 'zh-CN' ? '平台快照' : 'Platform snapshots'}</div><div className="metric-value">{bundle.listings.length}</div></div>
           </div>
-          <div className="workflow-links"><Link className="card-link" href={`/cases/${caseId}/detail`}>{locale === 'zh-CN' ? '案例详情' : 'Case detail'}</Link><Link className="card-link" href={`/rules?caseId=${caseId}`}>{locale === 'zh-CN' ? '规则与来源' : 'Rules & sources'}</Link>
-            {!summaryVersion && bundle.access?.role === 'owner' && <button type="button" className="btn btn-soft btn-sm" disabled={analyzing} onClick={runAnalysis}>
+          <div className="workflow-links"><Link className="card-link" href={href(`/cases/${caseId}/detail`)}>{locale === 'zh-CN' ? '案例详情' : 'Case detail'}</Link><Link className="card-link" href={href(`/rules?caseId=${caseId}`)}>{locale === 'zh-CN' ? '规则与来源' : 'Rules & sources'}</Link>
+            {!demo && !summaryVersion && bundle.access?.role === 'owner' && <button type="button" className="btn btn-soft btn-sm" disabled={analyzing} onClick={runAnalysis}>
               {analyzing ? (locale === 'zh-CN' ? '正在核验…' : 'Analyzing…') : (locale === 'zh-CN' ? '运行证据核验' : 'Run investigation')}
             </button>}
           </div>
           {analysisError && <p className="api-error" role="alert">{analysisError}</p>}
-          <CaseManagementActions bundle={bundle} onSaved={() => retry(true)}/>
+          {demo ? <p className="api-notice">{locale === 'zh-CN' ? '作品集演示展示已完成的核验记录。' : 'This completed investigation is a portfolio sample.'}</p> : <CaseManagementActions bundle={bundle} onSaved={() => retry(true)}/>}
           {summaryVersion && <section className="card card-pad investigation-summary"><div className="card-title-row"><span className="card-title">{locale === 'zh-CN' ? '已保存的商家摘要' : 'Saved investigation summary'}</span><span className="badge badge-neutral">v{summaryVersion.version}</span></div><p>{artifactSummary(summaryVersion.content)}</p></section>}
           <div className="dashboard-grid investigation-grid">
             <div className="investigation-column">
@@ -119,7 +121,7 @@ export default function InvestigationClient({ caseId }: { caseId: string }) {
           </div>
           <section className="card card-pad"><div className="card-title-row"><span className="card-title">{text.rules}</span><span className="case-count">{bundle.rules.length}</span></div>
             {bundle.rules.length === 0 && <p className="muted">{text.noRules}</p>}
-            {bundle.rules.map((rule) => <div className="source" key={rule.id}><div><a href={rule.sourceUrl} target="_blank" rel="noreferrer"><strong>{rule.id} ↗</strong></a><p>{rule.applicability}</p>{rule.excerpt && <blockquote>{rule.excerpt}</blockquote>}</div><span className={`badge ${rule.status === 'verified' ? 'badge-safe' : 'badge-review'}`}>{rule.status === 'verified' ? 'Verified' : text.unverified}</span></div>)}
+            {bundle.rules.map((rule) => <div className="source" key={rule.id}><div>{demo ? <strong>{rule.id}</strong> : <a href={rule.sourceUrl} target="_blank" rel="noreferrer"><strong>{rule.id} ↗</strong></a>}<p>{rule.applicability}</p>{rule.excerpt && <blockquote>{rule.excerpt}</blockquote>}</div><span className={`badge ${rule.status === 'verified' ? 'badge-safe' : 'badge-review'}`}>{rule.status === 'verified' ? (demo ? (locale === 'zh-CN' ? '示例已核对' : 'Sample checked') : 'Verified') : text.unverified}</span></div>)}
           </section>
         </>}
       </div>

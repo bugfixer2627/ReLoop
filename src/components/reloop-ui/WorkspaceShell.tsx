@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useDemoData, useDemoHref } from './DemoData';
 import { useWorkspace } from './WorkspaceProviders';
 import { Brand } from './Brand';
 import { Icon } from './icons';
@@ -29,10 +30,15 @@ const labels = {
 } as const;
 
 export function WorkspaceShell({ children, title, searchQuery = '', selectionTarget }: { children: ReactNode; title: string; searchQuery?: string; selectionTarget?: CaseDestination }) {
-  const pathname = usePathname();
+  const routePath = usePathname();
+  const demoData = useDemoData();
   const router = useRouter();
-  const { accessToken, authReady, clearAccessToken, locale, toggleLocale, compact } = useWorkspace();
+  const { accessToken, authReady, clearAccessToken, locale, toggleLocale, compact, demo } = useWorkspace();
+  const href = useDemoHref();
+  const pathname = demo ? (routePath.slice('/demo'.length) || '/dashboard') : routePath;
   const selectedCaseId = useSelectedCase();
+  const demoNotice = locale === 'zh-CN' ? '作品集演示 · 示例数据 · 实时服务已停用' : 'Portfolio demo · Sample data · Live services disabled';
+  const exitDemo = locale === 'zh-CN' ? '退出演示' : 'Exit demo';
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
@@ -45,7 +51,7 @@ export function WorkspaceShell({ children, title, searchQuery = '', selectionTar
   const wasMobileOpen = useRef(false);
   const text = labels[locale];
   const routeCaseId = pathname.match(/^\/cases\/([^/]+)/)?.[1];
-  const caseId = navigationCaseId(pathname, selectedCaseId);
+  const caseId = navigationCaseId(pathname, demo ? demoData?.selectedId ?? null : selectedCaseId);
   const isFix = pathname.endsWith('/fix');
   const isDetail = pathname.endsWith('/detail');
   const isDashboard = pathname === '/dashboard';
@@ -102,6 +108,7 @@ export function WorkspaceShell({ children, title, searchQuery = '', selectionTar
   }
 
   async function signOut() {
+    if (demo) return;
     await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
     setMobileOpen(false);
     rememberCase(null);
@@ -113,7 +120,7 @@ export function WorkspaceShell({ children, title, searchQuery = '', selectionTar
     return <div className="reloop-ui"><main className="workspace-access-required"><Brand/><p>{locale === 'zh-CN' ? '正在验证工作区…' : 'Checking workspace session…'}</p></main></div>;
   }
 
-  if (!accessToken) {
+  if (!accessToken && !demoData) {
     return (
       <div className="reloop-ui">
         <main className="workspace-access-required">
@@ -127,7 +134,7 @@ export function WorkspaceShell({ children, title, searchQuery = '', selectionTar
   }
 
   return (
-    <div className={`reloop-ui ${collapsed ? 'sidebar-collapsed' : ''} ${compact ? 'compact-display' : ''}`}>
+    <div className={`reloop-ui ${demo ? 'demo-workspace' : ''} ${collapsed ? 'sidebar-collapsed' : ''} ${compact ? 'compact-display' : ''}`}>
       <div className="app-shell">
         <a className="workspace-skip" href="#workspace-main" inert={mobileOpen}>{text.skip}</a>
         {mobileOpen && <button className="sidebar-backdrop" type="button" aria-label={text.closeNavigation} onClick={() => setMobileOpen(false)} />}
@@ -143,17 +150,17 @@ export function WorkspaceShell({ children, title, searchQuery = '', selectionTar
           <div className="sidebar-label">{text.menu}</div>
           <nav className="side-nav" aria-label={text.menu}>
             {nav.map((item) => (
-              <Link key={`${item.label}-${item.href}`} data-nav={item.icon} href={item.href} onClick={() => setMobileOpen(false)} className={`side-link ${item.active ? 'active' : ''}`} aria-current={item.active ? 'page' : undefined} title={collapsed ? item.label : undefined}>
+              <Link key={`${item.label}-${item.href}`} data-nav={item.icon} href={href(item.href)} onClick={() => setMobileOpen(false)} className={`side-link ${item.active ? 'active' : ''}`} aria-current={item.active ? 'page' : undefined} title={collapsed ? item.label : undefined}>
                 <span className="nav-icon"><Icon name={item.icon} size={17}/></span><span className="side-text">{item.label}</span>
               </Link>
             ))}
           </nav>
           <div className="sidebar-mobile-actions">
-            <Link className="sidebar-action" href="/settings" onClick={() => setMobileOpen(false)}>{locale === 'zh-CN' ? '设置' : 'Settings'}</Link>
+            <Link className="sidebar-action" href={href('/settings')} onClick={() => setMobileOpen(false)}>{locale === 'zh-CN' ? '设置' : 'Settings'}</Link>
             <button className="sidebar-action" type="button" onClick={toggleLocale} aria-label={text.language}>{locale === 'en-US' ? '中文' : 'English'}</button>
-            <button className="sidebar-action" type="button" onClick={signOut}>{text.signOut}</button>
+            {demo ? <Link className="sidebar-action" href="/login">{exitDemo}</Link> : <button className="sidebar-action" type="button" onClick={signOut}>{text.signOut}</button>}
           </div>
-          <div className="sidebar-bottom"><strong>{text.workspace}</strong><span>{text.access}</span></div>
+          <div className="sidebar-bottom"><strong>{text.workspace}</strong><span>{demo ? demoNotice : text.access}</span></div>
         </aside>
         <main className="main-area" inert={mobileOpen}>
           <header className="topbar">
@@ -161,21 +168,21 @@ export function WorkspaceShell({ children, title, searchQuery = '', selectionTar
               <button className="icon-btn desktop-toggle" aria-label={locale === 'zh-CN' ? '折叠导航' : 'Collapse navigation'} aria-expanded={!collapsed} onClick={() => setCollapsed((value) => !value)}><Icon name="menu" size={17}/></button>
               <button ref={menuButtonRef} className="icon-btn mobile-menu" aria-label={text.menu} aria-expanded={mobileOpen} aria-haspopup="dialog" onClick={() => setMobileOpen((value) => !value)}><Icon name="menu" size={19}/></button>
               <Brand compact className="mobile-brand"/>
-              <div className="quick-wrap" ref={quickRef} onKeyDown={(event) => { if (event.key === 'Escape') { setQuickOpen(false); quickRef.current?.querySelector('button')?.focus(); } }}>
+              {!demo && <div className="quick-wrap" ref={quickRef} onKeyDown={(event) => { if (event.key === 'Escape') { setQuickOpen(false); quickRef.current?.querySelector('button')?.focus(); } }}>
                 <button className="quick-create" aria-expanded={quickOpen} aria-controls="quick-create-links" onClick={() => setQuickOpen((value) => !value)}><Icon name="plus" size={14}/>{text.quickCreate}</button>
                 {quickOpen && <div className="quick-menu" id="quick-create-links"><Link href="/feedback" onClick={() => setQuickOpen(false)}>{text.newCase}</Link>{caseId && <Link href={isFix ? `/cases/${caseId}` : `/cases/${caseId}/fix`} onClick={() => setQuickOpen(false)}>{isFix ? text.openInvestigation : text.openWorkspace}</Link>}<Link href="/cases" onClick={() => setQuickOpen(false)}>{locale === 'zh-CN' ? '浏览全部案例' : 'Browse all cases'}</Link></div>}
-              </div>
+              </div>}
             </div>
-            <form key={isDashboard ? searchQuery : 'no-query'} className={`navbar-search ${isDashboard ? 'dashboard-search' : ''}`} role="search" onSubmit={(event) => { event.preventDefault(); router.push(`/dashboard?q=${encodeURIComponent(new FormData(event.currentTarget).get('q')?.toString() ?? '')}${selectionTarget ? `&view=${selectionTarget}` : ''}`); }}>
+            <form key={isDashboard ? searchQuery : 'no-query'} className={`navbar-search ${isDashboard ? 'dashboard-search' : ''}`} role="search" onSubmit={(event) => { event.preventDefault(); const query = new FormData(event.currentTarget).get('q')?.toString() ?? ''; if (demoData) { demoData.setSearch(query.trim().slice(0, 200)); if (!isDashboard) router.push(href('/dashboard')); } else { router.push(`/dashboard?q=${encodeURIComponent(query)}${selectionTarget ? `&view=${selectionTarget}` : ''}`); } }}>
               <input name="q" autoComplete="off" defaultValue={isDashboard ? searchQuery : ''} placeholder={`${text.search}…`} aria-label={text.search}/><button className="icon-btn" aria-label={text.search} type="submit"><Icon name="search" size={16}/></button>
             </form>
             <div className="topbar-tools" ref={toolsRef}>
               <button className="language" type="button" onClick={toggleLocale} aria-label={text.language}>{locale === 'en-US' ? '中文' : 'EN'}</button>
-              <details className="workspace-popover" open={notificationsOpen} onToggle={(event) => setNotificationsOpen(event.currentTarget.open)} onKeyDown={(event) => { if (event.key === 'Escape') { setNotificationsOpen(false); event.currentTarget.querySelector('summary')?.focus(); } }}><summary className="icon-btn" aria-label={locale === 'zh-CN' ? '通知' : 'Notifications'}><Icon name="bell" size={18}/></summary><div className="workspace-popover-panel" role="status"><strong>{locale === 'zh-CN' ? '通知暂不可用' : 'Notifications unavailable'}</strong><p>{locale === 'zh-CN' ? '当前工作区未提供通知记录。' : 'Notification records are not available for this workspace.'}</p></div></details>
-              <details className="workspace-popover profile-control" open={profileOpen} onToggle={(event) => setProfileOpen(event.currentTarget.open)} onKeyDown={(event) => { if (event.key === 'Escape') { setProfileOpen(false); event.currentTarget.querySelector('summary')?.focus(); } }}><summary>{locale === 'zh-CN' ? '工作区' : 'Workspace'} <span aria-hidden="true">⌄</span></summary><div className="workspace-popover-panel"><strong>{text.workspace}</strong><small>{text.access}</small><Link href="/settings" onClick={() => setProfileOpen(false)}>{locale === 'zh-CN' ? '设置' : 'Settings'}</Link><button className="workspace-sign-out" type="button" onClick={signOut}>{text.signOut}</button></div></details>
+              {!demo && <details className="workspace-popover" open={notificationsOpen} onToggle={(event) => setNotificationsOpen(event.currentTarget.open)} onKeyDown={(event) => { if (event.key === 'Escape') { setNotificationsOpen(false); event.currentTarget.querySelector('summary')?.focus(); } }}><summary className="icon-btn" aria-label={locale === 'zh-CN' ? '通知' : 'Notifications'}><Icon name="bell" size={18}/></summary><div className="workspace-popover-panel" role="status"><strong>{locale === 'zh-CN' ? '通知暂不可用' : 'Notifications unavailable'}</strong><p>{locale === 'zh-CN' ? '当前工作区未提供通知记录。' : 'Notification records are not available for this workspace.'}</p></div></details>}
+              <details className="workspace-popover profile-control" open={profileOpen} onToggle={(event) => setProfileOpen(event.currentTarget.open)} onKeyDown={(event) => { if (event.key === 'Escape') { setProfileOpen(false); event.currentTarget.querySelector('summary')?.focus(); } }}><summary>{locale === 'zh-CN' ? '工作区' : 'Workspace'} <span aria-hidden="true">⌄</span></summary><div className="workspace-popover-panel"><strong>{text.workspace}</strong><small>{demo ? demoNotice : text.access}</small><Link href={href('/settings')} onClick={() => setProfileOpen(false)}>{locale === 'zh-CN' ? '设置' : 'Settings'}</Link>{demo ? <Link href="/login">{exitDemo}</Link> : <button className="workspace-sign-out" type="button" onClick={signOut}>{text.signOut}</button>}</div></details>
             </div>
           </header>
-          <div className="workspace-context"><span>{title}</span><span className="demo-indicator"><i/>{text.access}</span></div>
+          <div className={demo ? 'workspace-context demo-context' : 'workspace-context'}><span>{title}</span><span className="demo-indicator"><i/>{demo ? demoNotice : text.access}</span>{demo && <Link className="card-link demo-exit" href="/login">{exitDemo}</Link>}</div>
           <div id="workspace-main" tabIndex={-1}>{children}</div>
         </main>
       </div>

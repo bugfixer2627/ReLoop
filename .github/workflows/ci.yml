@@ -30,3 +30,7 @@ jobs:
       - run: npm run check
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
+      - name: Verify the read-only portfolio demo
+        env:
+          RELOOP_DEMO_BROWSER: '1'
+        run: npm exec -- vitest run tests/portfolio-demo.browser.test.ts --reporter=verbose
