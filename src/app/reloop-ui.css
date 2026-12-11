@@ -236,30 +236,39 @@
 .reloop-ui .marketing-footer { width:min(1280px,calc(100% - 64px)); border-color:var(--border); color:#819084; font-size:11px; }
 
 /* Spark's centered login card with the official wordmark. */
-.reloop-ui .brand-login-page { min-height:100vh; display:grid; place-items:center; padding:40px 24px; background:var(--canvas); position:relative; overflow:hidden; }
+.reloop-ui .brand-login-page { min-height:100vh; display:grid; place-items:center; padding:clamp(20px, 4vw, 40px) 16px; background:#e6eee7; position:relative; overflow:hidden; }
 .reloop-ui .login-glow { position:absolute; width:450px; height:450px; border-radius:50%; background:radial-gradient(circle,rgba(180,241,5,.10),transparent 68%); pointer-events:none; }
 .reloop-ui .login-glow-one { top:-170px; left:-160px; }.reloop-ui .login-glow-two { right:-150px; bottom:-180px; }
-.reloop-ui .brand-login-wrap { width:min(460px,100%); position:relative; }
-.reloop-ui .login-back { font-size:11px; color:#778b7b; display:inline-block; margin:0 0 18px 3px; }
-.reloop-ui .brand-login-card { padding:42px 40px; border:1px solid var(--border); box-shadow:0 20px 50px rgba(11,19,15,.06); }
-.reloop-ui .brand-login-card .login-logo { display:flex; justify-content:center; padding:0; margin:0 auto 36px; }
+.reloop-ui .brand-login-wrap { width:min(420px,100%); position:relative; }
+.reloop-ui .login-back { font-size:12px; font-weight:600; color:#496354; }
+.reloop-ui .login-back:hover { text-decoration:underline; }
+.reloop-ui .brand-login-card { padding:clamp(20px, 5vw, 28px); border:1px solid #bdcdc0; box-shadow:0 12px 30px rgba(12,35,24,.12); }
+.reloop-ui .brand-login-card .login-logo { display:flex; justify-content:center; padding:0; margin:0 auto 16px; }
 .reloop-ui .brand-login-card .brand-image { width:142px; }
-.reloop-ui .brand-login-card h1 { text-align:center; font-size:27px; font-weight:600; letter-spacing:-.045em; margin:0 0 12px; }
-.reloop-ui .login-description { font-size:12px; line-height:1.7; color:var(--muted); text-align:center; margin-bottom:32px; }
-.reloop-ui .brand-login-card .field { margin-top:20px; }.reloop-ui .brand-login-card label { font-size:12px; font-weight:500; }
-.reloop-ui .brand-login-card .input { font-size:13px; border-radius:12px; padding:14px 15px; }
-.reloop-ui .login-password { position:relative; }.reloop-ui .login-password input { padding-right:60px; }
-.reloop-ui .password-toggle { position:absolute; right:14px; top:50%; transform:translateY(-50%); font-size:10px; color:#7e907f; border:0; background:transparent; }
+.reloop-ui .brand-login-card h1 { text-align:center; font-size:27px; font-weight:600; letter-spacing:-.045em; margin:0 0 5px; }
+.reloop-ui .login-description { font-size:13px; line-height:1.5; color:#52675b; text-align:center; margin:0 0 18px; }
+.reloop-ui .brand-login-card form { display:grid; gap:12px; }
+.reloop-ui .brand-login-card .field { gap:5px; }
+.reloop-ui .brand-login-card .field label { margin:0; font-size:13px; font-weight:600; }
+.reloop-ui .brand-login-card .input { min-height:44px; font-size:16px; line-height:1.4; border-radius:10px; padding:10px 12px; background:#f4f7f4; border-color:#7f9285; }
+.reloop-ui .brand-login-card .input:focus { border-color:#557900; }
+.reloop-ui .brand-login-card .input::placeholder { color:#5c7165; }
+.reloop-ui .login-password { position:relative; }
+.reloop-ui .login-password .input { padding-inline-end:72px; }
+.reloop-ui .password-toggle { position:absolute; inset-inline-end:4px; top:50%; transform:translateY(-50%); min-width:44px; min-height:36px; padding:4px 8px; font-size:12px; font-weight:600; color:#496354; border:0; background:transparent; }
+.reloop-ui .password-toggle:hover { background:#e6eee7; }
 .reloop-ui .brand-login-card .login-options { font-weight:400; font-size:11px; margin:22px 0 26px; }.reloop-ui .brand-login-card .login-options label { font-size:11px; }
-.reloop-ui .login-demo-entry { margin-top:16px; }
-.reloop-ui .login-demo-entry .muted { margin:8px 0 0; }
+.reloop-ui .login-demo-entry { margin-top:10px; }
+.reloop-ui .login-demo-entry .btn { background:#edf4ec; border-color:#85998a; }
+.reloop-ui .login-demo-entry .btn:hover { background:#e0ecdf; }
+.reloop-ui .login-demo-entry .muted { margin:6px 0 0; font-size:12px; line-height:1.5; color:#52675b; text-align:center; }
 .reloop-ui .demo-context { flex-wrap:wrap; }
 .reloop-ui .demo-context .demo-exit { white-space:nowrap; }
 .reloop-ui.demo-workspace .table-wrap, .reloop-ui.demo-workspace .chart-data { position:relative; }
-.reloop-ui .login-submit { width:100%; font-size:13px; font-weight:500; border-radius:11px; padding:14px; }
+.reloop-ui .login-submit { width:100%; min-height:44px; font-size:14px; font-weight:600; border-radius:10px; padding:10px 12px; }
 .reloop-ui .login-demo-note { display:flex; gap:10px; padding:13px; border:1px solid #e9f1df; background:#f8fbee; color:#6d8154; border-radius:10px; }
 .reloop-ui .login-demo-note svg { flex:none; margin-top:2px; }.reloop-ui .login-demo-note p { font-size:10px; line-height:1.7; margin:0; }
-.reloop-ui .login-bottom { display:flex; justify-content:center; gap:10px; font-size:10px; color:#96a297; margin:23px 0 0; }.reloop-ui .login-bottom a { color:#677f57; }
+.reloop-ui .login-bottom { margin:12px 0 0; font-size:11px; color:#496354; text-align:center; }.reloop-ui .login-bottom a { color:#677f57; }
 @media (max-width:1200px) {
   .reloop-ui .topbar { grid-template-columns:auto minmax(180px,1fr) auto; gap:20px; }.reloop-ui .topbar-tools { gap:9px; }
   .reloop-ui .brand-hero h1 { font-size:52px; }.reloop-ui .process-visual { height:450px; }.reloop-ui .process-node { font-size:10px; padding:11px 12px; }
@@ -295,7 +304,6 @@
   .reloop-ui .section-head { display:block; }.reloop-ui .marketing-page .section-intro { margin-top:15px; }.reloop-ui .feature-grid { grid-template-columns:1fr; }
   .reloop-ui .brand-workflow-section { padding-bottom:38px; }.reloop-ui .brand-workflow-section .workflow { grid-template-columns:1fr; padding:25px; gap:30px; }
   .reloop-ui .brand-workflow-section h2.display { font-size:28px; }.reloop-ui .workflow-step { padding:16px; }
-  .reloop-ui .brand-login-card { padding:32px 25px; }.reloop-ui .brand-login-page { padding:28px 20px; }.reloop-ui .login-bottom { font-size:9px; gap:8px; }
 }
 @media (prefers-reduced-motion:no-preference) {
   .reloop-ui .brand-hero-copy { animation:brand-enter .65s ease-out both; }.reloop-ui .process-visual { animation:brand-enter .8s .08s ease-out both; }
@@ -303,11 +311,9 @@
 @keyframes brand-enter { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
 
 /* Host integration adapters: preserve Spark geometry without leaking shell styles. */
-.reloop-ui main.main-area,.reloop-ui main.marketing-page,.reloop-ui main.brand-login-page {
-  max-width:none;
-  padding:0;
-}
-.reloop-ui main.marketing-page,.reloop-ui main.brand-login-page { margin:0; }
+.reloop-ui main.main-area,.reloop-ui main.marketing-page { max-width:none; padding:0; }
+.reloop-ui main.marketing-page { margin:0; }
+.reloop-ui main.brand-login-page { max-width:none; margin:0; }
 .reloop-ui .sidebar-backdrop { display:none; }
 .reloop-ui .sidebar-bottom { margin-top:auto; padding:15px 10px; border-top:1px solid rgba(255,255,255,.09); color:#81988b; font-size:11px; line-height:1.5; }
 .reloop-ui .sidebar-bottom strong { display:block; margin-bottom:5px; color:#fff; font-size:12px; }
@@ -395,7 +401,7 @@
 .reloop-ui .voice-transcript label { margin-top:0; }
 .reloop-ui .fix-history-grid { margin-top:17px; }
 .reloop-ui .task-actions { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
-.reloop-ui .login-error { padding:10px 12px; border:1px solid #efc7c4; border-radius:9px; background:#fff5f4; color:#9f3d37; font-size:11px; }
+.reloop-ui .login-error { margin:0; padding:10px 12px; border:1px solid #efc7c4; border-radius:9px; background:#fff5f4; color:#9f3d37; font-size:11px; }
 .reloop-ui .synthetic-only { margin:0 0 14px; }
 .reloop-ui .case-sub .badge { margin-left:6px; vertical-align:middle; }
 .reloop-ui .finding-diff { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin:9px 0; }
@@ -529,10 +535,8 @@
 .reloop-ui .review-confirmation::backdrop { background:rgba(5,28,18,.5); }
 .reloop-ui .review-confirmation h2 { font-size:22px; margin:0 0 16px; }
 .reloop-ui .review-confirmation p { font-size:13px; color:#53665a; line-height:1.7; }
-.reloop-ui .login-topline { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
-.reloop-ui .login-topline .login-back { margin:0; }
+.reloop-ui .login-topline { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
 .reloop-ui .credential-form .login-demo-note { margin:18px 0; font-size:12px; }
-.reloop-ui .brand-login-card { padding-top:32px; padding-bottom:32px; }
 .reloop-ui button:disabled { cursor:not-allowed; opacity:.55; transform:none; }
 .reloop-ui :is(button,a,input,textarea,select,summary):focus-visible { outline:2px solid #557900; outline-offset:3px; }
 .reloop-ui :is(h1,h2,h3) { text-wrap:balance; }
