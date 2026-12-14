@@ -8,6 +8,42 @@ ReLoop is an AI-assisted workspace for cross-border merchants who need to invest
 
 [![Foundation checks](https://github.com/bugfixer2627/ReLoop/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bugfixer2627/ReLoop/actions/workflows/ci.yml)
 
+## Visual Showcase
+
+These screenshots show the public read-only demo. All cases are fictional, and the AI-assisted drafts are pre-generated examples.
+
+![Desktop case management showing four fictional customer complaints with storefronts and review statuses](docs/screenshots/workspace-desktop.png)
+
+*Workspace overview. Browse sample cases and see which ones are open, awaiting review, or cleared.*
+
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/case-investigation.png" width="100%" alt="Investigation showing a customer statement, product evidence, and checks comparing 12-hour listing claims with a documented 4-hour maximum">
+      <br><strong>Case investigation</strong><br>Compare a customer report and storefront claims against the recorded specification.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/generated-drafts.png" width="100%" alt="Saved customer-support draft beside the original complaint, merchant support policy, and revision history">
+      <br><strong>AI-assisted drafts</strong><br>Inspect a pre-generated support reply alongside the original message and policy.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/human-review.png" width="100%" alt="Shopify listing correction beside the original claim, two draft versions, a completed QA task, and the sample approval record">
+      <br><strong>Human review</strong><br>Inspect a Shopify correction, its saved versions, and the fictional approval record.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/demo-entry.png" width="100%" alt="ReLoop login page with an Explore Demo button below the sign-in form">
+      <br><strong>Demo entrance</strong><br>Choose Explore Demo on the login page to enter without an account.
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/workspace-mobile.png" width="300" alt="Mobile case detail showing a fictional rechargeable desk lamp complaint and its pending review status">
+  <br><strong>Mobile workspace</strong><br>Read a sample complaint and navigate to its investigation or drafts on a phone.
+</p>
+
 ## Portfolio Demo
 
 From the login page, select **Explore Demo**. No account is required. Browse fictional cases, investigations, pre-generated AI examples, and review records. All displayed data is synthetic. Live generation and database operations are disabled in the demo. The original authenticated workspace remains available in configured environments.
